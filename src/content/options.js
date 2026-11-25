@@ -748,7 +748,7 @@ class Script {
     if (!value) { return; }
 
     // --- check metadata
-    const data = Meta.get(value, pref);
+    const data = Meta.get(value, pref, true);
     if (!data) {
       CustomValidity.set(this.saveButton, browser.i18n.getMessage('metaError'));
       return;
@@ -838,6 +838,7 @@ class Script {
           storage = JSON.parse(this.storage.value);
         }
         catch (e) {
+          // show settings & error
           this.settings.checked = true;
           CustomValidity.set(this.storage, e);
           return;
@@ -845,10 +846,13 @@ class Script {
 
         // must be an Object, not an array
         if (Array.isArray(storage)) {
+          // show settings & error
           this.settings.checked = true;
           CustomValidity.set(this.storage, 'Storage must be an Object');
           return;
         }
+
+        // no error
         data.storage = storage;
       }
     }
@@ -883,6 +887,9 @@ class Script {
       CustomValidity.set(this.updateButton, browser.i18n.getMessage('updateUrlError'));
       return;
     }
+
+    // check for unsaved data
+    if (this.unsavedChanges()) { return; }
 
     // to RemoteUpdate in remote-update.js, returns text or undefined
     const text = await RemoteUpdate.get(pref[id]);
@@ -1021,7 +1028,7 @@ class Script {
 
   static readDataScript(text) {
     // --- check meta data
-    const data = Meta.get(text, pref, 'bg');
+    const data = Meta.get(text, pref);
 
     // data.error ?
     if (!data || data.error) {
@@ -1100,7 +1107,7 @@ class Script {
         return;
       }
 
-      const data = Meta.get(i.sourceCode, pref, 'bg');
+      const data = Meta.get(i.sourceCode, pref);
       // new Stylus "updateUrl": null, | old Stylus "updateUrl": "",
       data.updateURL = i.updateUrl || '';
       data.enabled = i.enabled;

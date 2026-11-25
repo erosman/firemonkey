@@ -6,7 +6,7 @@ export class Meta {
 
   static regEx = /==(UserScript|UserCSS|UserStyle)==(.+?)==\/\1==/is;
 
-  static get(str, pref, bg) {
+  static get(str, pref, checkDOM) {
     // --- get all
     let [, type, metaData] = str.match(this.regEx) || [];
     if (!metaData) { return null; }
@@ -255,13 +255,13 @@ export class Meta {
     }
 
     // available from options.js only, get updated values from DOM
-    if (!bg) {
+    if (checkDOM) {
       data.enabled = this.enable.checked;
       data.autoUpdate = data.updateURL && data.version && this.autoUpdate.checked;
       data.userMeta = this.userMeta.value;
 
       // --- userVar
-      document.querySelectorAll('.user-var :is(input, select)').forEach(i => {
+      Object.keys(data.userVar) && document.querySelectorAll('.user-var :is(input, select)').forEach(i => {
         const id = i.dataset.id;
         if (!data.userVar[id] || !i.value.trim()) { return; } // skip
 
