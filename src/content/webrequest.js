@@ -46,10 +46,12 @@ export class WebRequest {
 
   static onHeadersReceived(e) {
     e.responseHeaders.forEach(i => {
-      if (/content-security-policy/i.test(i.name)) {
+      if (i.name.toLowerCase() === 'content-security-policy') {
         // enable js/css insertion
-        i.value = i.value.replace(/(script|style)-src(-elem|-attr)? [^;]+/g, `$& 'unsafe-inline' *`)
-                          .replace(/(font|img)-src [^;]+/g, '$& data: blob: *');
+        i.value = i.value
+          .replace(/(script|style)-src(-elem|-attr)? /g, `$&* 'unsafe-inline' `)
+          .replace('trusted-types ', 'trusted-types fm-policy ')
+          .replace(/(font|img)-src /g, '$&* data: blob: ');
       }
     });
 
